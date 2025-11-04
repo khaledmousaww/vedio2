@@ -6,6 +6,7 @@ const localVideo = document.getElementById('local-video');
 const remoteVideo = document.getElementById('remote-video');
 const statusMessage = document.getElementById('status-message');
 
+// PeerJS Cloud Server
 let peer = new Peer({
     host: '0.peerjs.com',
     port: 443,
@@ -16,6 +17,7 @@ let peer = new Peer({
 let localStream = null;
 let currentCall = null;
 
+// توليد ID
 peer.on('open', id => {
     myIdElement.textContent = id;
     statusMessage.textContent = "الوضع: جاهز للاتصال. شارك الرمز أعلاه.";
@@ -23,30 +25,28 @@ peer.on('open', id => {
 
 peer.on('error', err => {
     console.error(err);
-    statusMessage.textContent ="خطاء في الاتصال": `${err.type || err}`;
+    statusMessage.textContent = خطأ في الاتصال: ${err.type || err};
 });
 
 // جلب الكاميرا والميكروفون
 async function initMedia() {
     try {
-        localStream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: true
-        });
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
         localVideo.srcObject = localStream;
     } catch (err) {
         console.error(err);
         statusMessage.textContent = "الرجاء السماح بالكاميرا والميكروفون!";
     }
 }
-
 initMedia();
 
+// استقبال المكالمات
 peer.on('call', call => {
     call.answer(localStream);
     handleCall(call);
 });
 
+// عمل مكالمة
 callButton.addEventListener('click', () => {
     const targetId = targetIdInput.value.trim();
     if (!targetId || !localStream) {
@@ -57,10 +57,12 @@ callButton.addEventListener('click', () => {
     handleCall(call);
 });
 
+// إنهاء المكالمة
 endCallButton.addEventListener('click', () => {
     if (currentCall) currentCall.close();
 });
 
+// إدارة المكالمة
 function handleCall(call) {
     if (currentCall) currentCall.close();
     currentCall = call;
